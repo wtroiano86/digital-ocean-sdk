@@ -1,0 +1,54 @@
+name: Package checks
+on:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: "!github.event.deleted && github.actor == 'wtroiano86' && github.run_attempt == '1'"
+    runs-on: [self-hosted, linux, x64, wtroiano-ci-ubuntu]
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        dependencies: [highest, lowest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        env:
+          runner: self-hosted
+        with:
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@v2
+        env:
+          runner: self-hosted
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, zip, sqlite3
+          coverage: xdebug
+          tools: composer:v2
+      - if: matrix.dependencies == 'highest'
+        run: composer update --prefer-stable --prefer-dist --no-interaction
+      - if: matrix.dependencies == 'lowest'
+        run: composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction
+      - run: composer dump-autoload --optimize --strict-psr --strict-ambiguous
+      - if: matrix.dependencies == 'lowest'
+        run: python3 tests/Checks/check-distribution.py --consumer --lowest
+      - if: matrix.dependencies == 'highest'
+        run: python3 tests/Checks/check-distribution.py --consumer
+      - run: composer test:release
+        env:
+          XDEBUG_MODE: coverage
+      - uses: actions/upload-artifact@v4
+        if: matrix.dependencies == 'highest'
+        with:
+          name: digital-ocean-sdk
+          path: |
+            tmp/release/digital-ocean-sdk.zip
+            tmp/release/digital-ocean-sdk.zip.sha256
+          if-no-files-found: error

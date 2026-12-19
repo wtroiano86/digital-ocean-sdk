@@ -1,0 +1,103 @@
+{
+    "name": "wtroiano/digital-ocean-sdk",
+    "description": "Laravel SDK for the DigitalOcean API",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.5.0",
+        "ext-mbstring": "*",
+        "illuminate/collections": "^13.0",
+        "illuminate/config": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0",
+        "opis/json-schema": "^2.6"
+    },
+    "require-dev": {
+        "driftingly/rector-laravel": "^2.6.2",
+        "larastan/larastan": "^3.12.2",
+        "laravel/pint": "^1.32.1",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^5.2.1",
+        "pestphp/pest-plugin-type-coverage": "^5.0.2",
+        "phpstan/phpstan": "^2.2.16",
+        "rector/rector": "^2.6.7"
+    },
+    "suggest": {
+        "laravel/boost": "Install in your Laravel application for DigitalOcean guidelines and skills."
+    },
+    "autoload": {
+        "psr-4": {
+            "WTroiano\\DigitalOcean\\": "src/"
+        },
+        "classmap": [
+            "src/Generated/"
+        ],
+        "files": [
+            "src/Support/aliases.php"
+        ]
+    },
+    "scripts": {
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@test:lint @no_additional_args",
+            "@test:types @no_additional_args",
+            "@test:type-coverage @no_additional_args",
+            "@test:coverage"
+        ],
+        "lint": [
+            "@php vendor/bin/rector process",
+            "@php vendor/bin/pint"
+        ],
+        "test:lint": [
+            "@php vendor/bin/pint --test",
+            "@php vendor/bin/rector process --dry-run"
+        ],
+        "test:types": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "test:release": [
+            "@composer validate --strict",
+            "@composer audit --no-dev",
+            "@test:docs",
+            "@test",
+            "@test:distribution"
+        ],
+        "test:all": "@test",
+        "test:coverage": "@php -d memory_limit=1G -d pcov.directory=. -d xdebug.mode=coverage vendor/bin/pest --coverage --exactly=100.0",
+        "test:type-coverage": "@test:unit --type-coverage --min=100",
+        "test:unit": "@php -d memory_limit=1G vendor/bin/pest",
+        "test:distribution": "python3 tests/Checks/check-distribution.py",
+        "test:docs": "python3 tests/Checks/check-docs.py"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "WTroiano\\DigitalOcean\\Providers\\DigitalOceanServiceProvider"
+            ]
+        }
+    },
+    "archive": {
+        "exclude": [
+            "/.github",
+            "/.phpstan",
+            "/.phpunit.cache",
+            "/.git*",
+            "/vendor",
+            "/composer.lock",
+            "/tmp",
+            "/tests",
+            "/.editorconfig",
+            "/rector.php",
+            "/pint.json",
+            "/phpunit.xml",
+            "/phpstan.neon",
+            "/scripts",
+            "/openapi"
+        ]
+    }
+}

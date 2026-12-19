@@ -1,0 +1,9 @@
+/vendor/
+/.phpstan/
+/.phpunit.cache/
+/.phpunit.result.cache
+/.pest/
+/tmp/
+__pycache__/
+/scripts/
+/openapi/
